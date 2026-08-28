@@ -1,0 +1,74 @@
+# VisionBridge — Problem Statement
+
+## 1. Problem
+
+People who rely on assistive technologies such as screen readers need these technologies to independently use digital services.
+
+However, some digital services, particularly security-sensitive services such as banking applications, may restrict or block accessibility services because accessibility APIs can also be abused by malicious applications.
+
+This creates a conflict between security and accessibility.
+
+A security mechanism designed to protect users can unintentionally prevent legitimate users from accessing essential services independently.
+
+## 2. Who Is Affected?
+
+The primary users are people who rely on assistive technologies, including:
+
+- Screen reader users
+- Users who rely on Android TalkBack
+- Users who rely on Apple VoiceOver
+- Other users who depend on accessibility technologies
+
+Organizations providing banking, government, healthcare, commerce, and other essential digital services are also affected because they must balance accessibility, security, and fraud prevention.
+
+## 3. Current Problem
+
+A simple approach to the security concern is to restrict or block accessibility services.
+
+However, treating all accessibility services as untrusted creates a poor experience for legitimate users.
+
+The goal should not be to choose between accessibility and security.
+
+The goal should be to support accessibility while maintaining appropriate security controls.
+
+## 4. VisionBridge Solution
+
+VisionBridge is an AI-powered accessibility platform with two major components.
+
+### Accessibility Trust Layer
+
+A reusable software layer that allows digital services to evaluate relevant accessibility and security signals instead of automatically blocking legitimate accessibility environments.
+
+The layer uses deterministic security and policy checks to produce an access decision such as:
+
+- ALLOW
+- STEP-UP AUTHENTICATION
+- BLOCK
+
+AI is used to explain decisions and assist organizations; it does not independently authorize sensitive banking access.
+
+### Accessibility Assessment
+
+An AI-assisted accessibility assessment system that analyzes websites or provided HTML, identifies common accessibility issues, maps findings to relevant WCAG criteria, and provides human-readable explanations and suggested improvements.
+
+## 5. Goal
+
+VisionBridge aims to demonstrate that accessibility and security do not have to be opposing requirements.
+
+The platform provides organizations with a way to build more inclusive digital services while maintaining appropriate security controls.
+
+## 6. MVP Scope
+
+The hackathon MVP will demonstrate:
+
+1. A demo Android banking application.
+2. A VisionBridge Android SDK/prototype.
+3. Accessibility and security signal evaluation.
+4. A deterministic policy engine.
+5. ALLOW / STEP-UP / BLOCK decisions.
+6. An accessibility assessment engine.
+7. WCAG-based findings.
+8. AI-generated explanations and remediation suggestions.
+9. An organization dashboard.
+
+The MVP will not connect to a real bank or process real financial transactions.

@@ -1,0 +1,412 @@
+# VisionBridge — System Architecture
+
+## 1. Architecture Overview
+
+VisionBridge is designed as a reusable accessibility and security platform rather than a banking application.
+
+The hackathon banking application is a demonstration client that integrates with the VisionBridge SDK.
+
+The architecture consists of two primary capabilities:
+
+1. Accessibility Trust Layer
+2. Accessibility Assessment
+
+Both capabilities communicate with the VisionBridge backend and may use the AI layer where appropriate.
+
+---
+
+# 2. High-Level Architecture
+
+```text
+                         VISIONBRIDGE PLATFORM
+                                  |
+                  +---------------+---------------+
+                  |                               |
+           ACCESSIBILITY                    ACCESSIBILITY
+           TRUST LAYER                       ASSESSMENT
+                  |                               |
+          VisionBridge SDK                  Scanner Engine
+                  |                               |
+          Demo Banking App                  Website / HTML
+                  |                               |
+          Signal Collection                 Accessibility Rules
+                  |                               |
+                  ↓                               ↓
+             VisionBridge API              WCAG Findings
+                  |                               |
+                  +---------------+---------------+
+                                  |
+                         VisionBridge Backend
+                                  |
+                  +---------------+---------------+
+                  |                               |
+             Policy Engine                    AI Layer
+                  |                               |
+                  +---------------+---------------+
+                                  |
+                             Database
+                                  |
+                             Dashboard
+3. Accessibility Trust Layer
+3.1 Demo Banking Application
+
+The demo banking application is an example client of VisionBridge.
+
+It exists only to demonstrate how a real digital service could integrate VisionBridge.
+
+The application may contain:
+
+Login
+Dashboard
+Account/balance screen
+Demonstration transfer
+Profile/settings
+
+The application shall not process real financial transactions.
+
+The demo application should remain independent from the internal implementation of VisionBridge.
+
+3.2 VisionBridge Android SDK
+
+The SDK is the primary integration component for Android applications.
+
+Its purpose is to provide a standardized interface between a host application and VisionBridge.
+
+Conceptual flow:
+
+Host Application
+       ↓
+VisionBridge SDK
+       ↓
+VisionBridge API
+       ↓
+Policy Evaluation
+       ↓
+Decision
+       ↓
+VisionBridge SDK
+       ↓
+Host Application
+
+The SDK should not contain banking-specific functionality.
+
+A future banking application, government application, or other digital service should be able to integrate the same SDK.
+
+4. Signal Evaluation
+
+The VisionBridge SDK/backend may evaluate relevant technical signals related to:
+
+Accessibility environment
+Application identity
+Application/device integrity
+Other supported security indicators
+
+The exact signals used will depend on platform capabilities and available APIs.
+
+The system must not rely on a single signal as proof that a session is trustworthy.
+
+5. VisionBridge Backend
+
+The backend provides the central services used by the SDK and other VisionBridge components.
+
+Proposed MVP technology:
+
+Python
+FastAPI
+
+Responsibilities include:
+
+API endpoints
+Request validation
+Session handling
+Signal processing
+Policy evaluation
+AI service communication
+Database interaction
+Security-relevant logging
+6. Policy Engine
+
+The policy engine is responsible for making the authoritative VisionBridge decision.
+
+It uses deterministic rules rather than AI.
+
+Possible results:
+
+ALLOW
+STEP-UP
+BLOCK
+
+Example:
+
+Accessibility environment detected
+        +
+Required integrity checks passed
+        +
+No relevant high-risk signal
+        ↓
+ALLOW
+
+Another example:
+
+Accessibility environment detected
+        +
+Additional security condition
+        ↓
+STEP-UP
+
+Another:
+
+High-risk security condition
+        ↓
+BLOCK
+
+The policy engine must remain separate from the AI layer.
+
+7. Step-Up Authentication
+
+VisionBridge does not replace the host application's authentication system.
+
+If the policy engine returns:
+
+STEP-UP
+
+the host application can perform its own additional verification.
+
+Example:
+
+VisionBridge
+     ↓
+STEP-UP
+     ↓
+Banking Application
+     ↓
+Existing Authentication
+     ↓
+Continue / Deny
+
+This allows VisionBridge to work alongside existing security systems.
+
+8. Accessibility Assessment
+
+The Accessibility Assessment module is independent from the banking integration.
+
+Its purpose is to help organizations identify accessibility problems in websites or provided HTML.
+
+Flow:
+
+Website URL / HTML
+        ↓
+Scanner Engine
+        ↓
+Accessibility Rules
+        ↓
+Detected Issues
+        ↓
+WCAG Mapping
+        ↓
+AI Analysis
+        ↓
+Dashboard
+9. Accessibility Scanner
+
+The scanner will initially perform automated checks for common accessibility problems.
+
+Potential checks include:
+
+Missing alternative text
+Missing accessible names
+Form labeling
+Heading structure
+Link/button accessibility
+Basic ARIA issues
+Language metadata
+Color contrast where reliably measurable
+Other automated WCAG-related checks
+
+Automated scanning will not be presented as complete WCAG certification.
+
+10. WCAG Reference Layer
+
+The scanner will use WCAG 2.2 as the accessibility reference standard.
+
+Where an automated finding can be reliably mapped to a WCAG success criterion, the system will provide the relevant criterion.
+
+Example:
+
+Finding:
+Image missing alternative text
+
+        ↓
+
+WCAG:
+1.1.1 Non-text Content
+
+        ↓
+
+AI:
+Explanation + Suggested Fix
+
+The official WCAG documentation remains the authoritative reference.
+
+11. AI Layer
+
+AI is used as an assistance layer.
+
+AI responsibilities include:
+
+Explaining accessibility findings
+Explaining technical impact
+Suggesting remediation
+Prioritizing findings
+Summarizing security/policy results
+
+AI does not make the authoritative security decision.
+
+Architecture:
+
+Technical Data
+      ↓
+Deterministic System
+      ↓
+Result
+      ↓
+AI
+      ↓
+Human-readable Explanation
+12. Database
+
+The MVP may use a simple database such as SQLite during development.
+
+Potential information stored includes:
+
+Session ID
+Timestamp
+Technical signals
+Policy decision
+Accessibility findings
+WCAG references
+AI explanations
+
+Sensitive personal information should not be stored unless absolutely necessary.
+
+13. Dashboard
+
+The dashboard is an organization-facing interface.
+
+It will display information from both major VisionBridge capabilities.
+
+Trust Layer
+Sessions
+Technical signals
+Integrity status
+Policy result
+Decision explanation
+Accessibility Assessment
+Accessibility findings
+Severity
+WCAG reference
+AI explanation
+Suggested remediation
+
+The dashboard should avoid unnecessary personal information.
+
+14. Technology Stack
+
+The initial MVP stack is:
+
+Android
+Kotlin
+Android SDK
+Jetpack Compose
+SDK
+Kotlin
+Android library/module
+Backend
+Python
+FastAPI
+Database
+SQLite initially
+Dashboard
+React
+Vite
+AI
+Alibaba Cloud AI services available through the hackathon
+Cloud
+
+Alibaba Cloud services will be selected according to the services and credits available during the hackathon.
+
+The architecture should avoid unnecessary dependency on a specific cloud service where possible.
+
+15. Security Architecture
+
+VisionBridge follows a layered security approach.
+
+Platform Signals
+       ↓
+Application / Integrity Signals
+       ↓
+Policy Engine
+       ↓
+ALLOW / STEP-UP / BLOCK
+       ↓
+Host Application
+
+The system should:
+
+Authenticate API requests
+Validate incoming data
+Use encrypted communication
+Avoid blindly trusting client-provided claims
+Minimize stored sensitive information
+Log relevant security events
+16. Privacy Architecture
+
+VisionBridge should use technical signals rather than sensitive user attributes.
+
+Preferred:
+
+Accessibility environment verified
+
+Avoid:
+
+This customer is blind
+
+The system does not need to know the user's medical condition or disability diagnosis to provide accessibility support.
+
+17. External Integration Model
+
+VisionBridge is designed as an integration platform.
+
+The demo application represents only one possible client.
+
+Future architecture:
+
+                   VisionBridge
+                        |
+              VisionBridge SDK/API
+                        |
+        +---------------+---------------+
+        |               |               |
+      Bank          Government       E-commerce
+      App              App              App
+
+Each organization can integrate VisionBridge into its own application and retain control over its existing authentication and security systems.
+
+18. MVP Deployment Architecture
+
+During development:
+
+Android Device
+      ↓
+Local/Development Backend
+      ↓
+Policy Engine
+      ↓
+AI Service
+      ↓
+Database
+
+After the local MVP is working, the backend and AI components may be deployed to Alibaba Cloud using available hackathon services.
+
+The production architecture would require additional security, scaling, monitoring, compliance, and operational controls.
+

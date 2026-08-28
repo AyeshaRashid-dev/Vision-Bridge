@@ -1,0 +1,369 @@
+# VisionBridge — Threat Model
+
+## 1. Purpose
+
+This document identifies important security threats that may affect VisionBridge and describes how the MVP is designed to reduce those risks.
+
+VisionBridge aims to support legitimate assistive technologies without weakening the security of digital services.
+
+The threat model focuses on the VisionBridge SDK, backend, policy engine, AI layer, dashboard, and their interactions with the host application.
+
+---
+
+# 2. Security Objective
+
+The primary security objective is:
+
+> Allow legitimate accessibility environments to be supported without automatically treating every accessibility service as trustworthy.
+
+VisionBridge should evaluate multiple relevant signals and apply deterministic security policies.
+
+No single accessibility signal should automatically result in an ALLOW decision.
+
+---
+
+# 3. Assets
+
+Important assets include:
+
+- VisionBridge API
+- VisionBridge SDK
+- Policy rules
+- Security/integrity signals
+- Accessibility assessment results
+- Dashboard
+- API credentials
+- Authentication tokens
+- AI service credentials
+- Database
+- Organization configuration
+
+The MVP will not contain real banking credentials or real financial transactions.
+
+---
+
+# 4. Trust Boundaries
+
+Important trust boundaries include:
+
+```text
+Host Application
+       |
+       | SDK/API
+       ↓
+VisionBridge Backend
+       |
+       +---------- Policy Engine
+       |
+       +---------- AI Service
+       |
+       +---------- Database
+       |
+       +---------- Dashboard
+5. Threat 1 — Malicious Accessibility Service
+Description
+
+Android accessibility capabilities can potentially be abused by malicious applications.
+
+An attacker may attempt to use accessibility capabilities to interact with or manipulate another application.
+
+Risk
+
+A malicious accessibility service could attempt to appear similar to a legitimate accessibility environment.
+
+If VisionBridge trusted the presence of any accessibility service by itself, an attacker could potentially abuse the system.
+
+Mitigation
+
+VisionBridge shall not treat the existence of an accessibility service as sufficient proof of trust.
+
+The system should consider additional relevant signals, such as:
+
+Application identity
+Integrity signals
+Platform information
+Other available security indicators
+
+The policy engine shall evaluate multiple signals.
+
+6. Threat 2 — Compromised Device
+Description
+
+A user's device may be compromised, modified, or operating in an environment where security assumptions are no longer reliable.
+
+Risk
+
+Signals provided by the device may become less trustworthy.
+
+Mitigation
+
+Where supported, VisionBridge should use available application/device integrity signals.
+
+If the configured security requirements are not satisfied, the policy engine may return:
+
+STEP-UP
+
+or
+
+BLOCK
+
+depending on the configured policy.
+
+VisionBridge should not assume that accessibility support alone proves that a device is secure.
+
+7. Threat 3 — Spoofed Application
+Description
+
+An attacker may create or modify an application that attempts to communicate with VisionBridge while pretending to be an authorized application.
+
+Risk
+
+The attacker may attempt to obtain or manipulate VisionBridge responses.
+
+Mitigation
+
+The production system should use:
+
+Application authentication
+Request validation
+Application identity verification
+Integrity verification where supported
+Secure API communication
+
+The MVP will demonstrate these concepts at prototype level.
+
+8. Threat 4 — Manipulated Client Data
+Description
+
+A malicious client may attempt to modify accessibility or security signals before sending them to VisionBridge.
+
+Risk
+
+The attacker could attempt to make an unsafe environment appear trustworthy.
+
+Mitigation
+
+VisionBridge should avoid blindly trusting client-provided claims.
+
+Where possible, important signals should be obtained or verified through trusted platform/application mechanisms.
+
+The backend should validate all received data.
+
+9. Threat 5 — VisionBridge API Attack
+Description
+
+An attacker may attempt to access or manipulate the VisionBridge backend.
+
+Potential attacks include:
+
+Unauthorized API requests
+Request manipulation
+Credential theft
+Excessive requests
+Injection attacks
+Mitigation
+
+The system should use:
+
+Authentication
+Authorization
+Input validation
+Rate limiting where appropriate
+Secure communication
+Secure secret management
+Logging and monitoring
+10. Threat 6 — Policy Engine Manipulation
+Description
+
+An attacker may attempt to modify or bypass the rules that determine ALLOW, STEP-UP, or BLOCK.
+
+Risk
+
+A compromised policy could incorrectly allow unsafe sessions.
+
+Mitigation
+
+Policy rules should be separated from AI-generated output.
+
+Only authorized administrators should be able to modify production policy.
+
+Policy changes should be logged and auditable.
+
+11. Threat 7 — AI Hallucination
+Description
+
+AI may generate an incorrect explanation or recommendation.
+
+Risk
+
+An organization or developer may incorrectly trust an AI-generated result.
+
+Mitigation
+
+AI shall not make the authoritative security decision.
+
+The policy engine remains deterministic.
+
+AI should be used primarily for:
+
+Explanation
+Summarization
+Accessibility recommendations
+Developer assistance
+
+AI-generated recommendations should remain linked to the underlying technical finding whenever possible.
+
+12. Threat 8 — Incorrect Accessibility Detection
+Description
+
+Automated accessibility testing may produce:
+
+False positives
+False negatives
+Incomplete findings
+Risk
+
+A developer may incorrectly assume that a website is fully accessible.
+
+Mitigation
+
+VisionBridge shall clearly identify automated findings.
+
+The system shall not claim that automated scanning alone proves complete WCAG conformance.
+
+Where manual testing is required, the dashboard should communicate that limitation.
+
+13. Threat 9 — Privacy/Data Leakage
+Description
+
+VisionBridge may process technical accessibility and security information.
+
+If unnecessary information is collected or exposed, user privacy could be affected.
+
+Risk
+
+Sensitive information could be revealed to an organization or third party.
+
+Mitigation
+
+VisionBridge shall follow data minimization.
+
+The system should not require:
+
+Disability diagnosis
+Medical information
+Banking credentials
+Account information
+Real transaction information
+
+The system should prefer technical descriptions such as:
+
+"Accessibility environment verified."
+
+rather than:
+
+"This customer is blind."
+
+14. Threat 10 — AI/Data Exposure
+Description
+
+Information sent to an external AI service could potentially expose sensitive data if unnecessary information is included.
+
+Mitigation
+
+The system should send only information required for the AI task.
+
+The AI layer should not receive:
+
+Banking credentials
+Passwords
+Medical information
+Unnecessary personal information
+Real financial transaction data
+15. Threat 11 — Dashboard Unauthorized Access
+Description
+
+The organization dashboard may contain security and accessibility information.
+
+An unauthorized person gaining access could view or manipulate this information.
+
+Mitigation
+
+The production dashboard should use:
+
+Authentication
+Authorization
+Role-based access control
+Secure sessions
+HTTPS
+Audit logging
+
+The MVP may use simplified authentication for demonstration purposes.
+
+16. Threat 12 — SDK Tampering
+Description
+
+An attacker may attempt to modify or replace the VisionBridge SDK within a host application.
+
+Risk
+
+The attacker could attempt to bypass VisionBridge checks.
+
+Mitigation
+
+Production implementations should use:
+
+Secure application signing
+Trusted SDK distribution
+Application integrity mechanisms
+Secure release processes
+Version verification
+
+The MVP will demonstrate the architecture rather than provide complete production-grade SDK protection.
+
+17. Security Decision Model
+
+VisionBridge should follow a layered decision model.
+
+Accessibility Signal
+        +
+Application Identity
+        +
+Integrity Signals
+        +
+Risk Indicators
+        ↓
+Deterministic Policy Engine
+        ↓
++--------+---------+
+|        |         |
+ALLOW  STEP-UP   BLOCK
+
+AI may explain the result but must not override the policy engine.
+
+18. Risk Philosophy
+
+VisionBridge should not attempt to prove:
+
+"This user is safe."
+
+Instead, it should determine:
+
+"Does this session satisfy the security requirements configured by the organization?"
+
+This allows the organization to remain responsible for its own security policies.
+
+19. MVP Security Limitations
+
+The hackathon MVP is a prototype.
+
+It will not provide:
+
+Production banking security
+Complete fraud detection
+Guaranteed protection against compromised devices
+Full penetration-tested infrastructure
+Production-grade identity verification
+Complete enterprise security controls
+
+These would be required before real-world financial deployment.

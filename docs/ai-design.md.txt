@@ -1,0 +1,452 @@
+# VisionBridge — AI Design
+
+## 1. Purpose
+
+AI is an important component of VisionBridge, but it is not responsible for making authoritative security decisions.
+
+AI is used to analyze, explain, summarize, and assist with accessibility and security-related information.
+
+The core principle is:
+
+> Deterministic systems make security decisions; AI assists with analysis and explanation.
+
+---
+
+# 2. AI Architecture
+
+The AI layer is positioned alongside the deterministic VisionBridge systems.
+
+```text
+Technical Inputs
+       |
+       +----------------------+
+       |                      |
+       ↓                      ↓
+Deterministic Systems        AI Layer
+       |                      |
+       ↓                      ↓
+Security/Technical       Explanation/
+Results                  Recommendations
+       |                      |
+       +----------+-----------+
+                  ↓
+             Dashboard
+
+3. AI Use Case — Accessibility Analysis
+
+The first major AI use case is accessibility assistance.
+
+The accessibility scanner detects a technical issue.
+
+Example:
+
+HTML:
+
+<button></button>
+
+Scanner:
+Button has no accessible name.
+
+The finding can then be passed to AI.
+
+AI may generate:
+
+Plain-language explanation
+User impact
+Suggested remediation
+Developer-friendly recommendation
+
+Example:
+
+Issue:
+Button has no accessible name.
+
+Impact:
+Screen reader users may not know what the button does.
+
+Suggested fix:
+Provide an accessible name that clearly describes the button's action.
+
+The original technical finding remains the source of truth.
+
+AI is responsible for making the result easier to understand.
+
+4. AI Use Case — WCAG Explanation
+
+The scanner may identify a finding and map it to a WCAG 2.2 success criterion.
+
+Example:
+
+Finding:
+Image missing alternative text
+
+WCAG:
+1.1.1 Non-text Content
+
+AI can explain:
+
+What the WCAG criterion means
+Why the issue matters
+How it can affect assistive technology users
+How a developer can address the issue
+
+AI should not invent WCAG criteria.
+
+The system should provide the relevant technical finding and WCAG reference as context.
+
+5. AI Use Case — Remediation
+
+AI may generate developer-friendly remediation suggestions.
+
+Example:
+
+Finding:
+Form input does not have an associated label.
+
+AI suggestion:
+Associate the input with a descriptive label so that its purpose
+can be communicated to screen reader users.
+
+Where possible, AI recommendations should be based on the detected technical context.
+
+AI suggestions should be treated as recommendations rather than guaranteed fixes.
+
+6. AI Use Case — Finding Prioritization
+
+AI may help organize accessibility findings by:
+
+Severity
+Potential user impact
+Frequency
+Developer effort
+Importance to accessibility
+
+The system should retain the original technical finding so that the AI recommendation can be reviewed.
+
+7. AI Use Case — Security Decision Explanation
+
+The deterministic policy engine produces the authoritative security decision.
+
+Example:
+
+Accessibility environment:
+Verified
+
+Integrity:
+Passed
+
+Risk indicators:
+None detected
+
+Policy:
+ALLOW
+
+This information may be provided to the AI layer for explanation.
+
+AI could generate:
+
+The session met the configured policy because the accessibility
+environment was verified, required integrity checks passed, and
+no relevant high-risk indicators were detected.
+
+The AI did not make the decision.
+
+It only explained the decision already produced by the policy engine.
+
+8. AI Must Not Make Security Decisions
+
+AI shall not independently determine:
+
+ALLOW
+STEP-UP
+BLOCK
+
+The authoritative decision must come from the deterministic policy engine.
+
+The architecture shall therefore remain:
+
+Security Signals
+       ↓
+Policy Engine
+       ↓
+ALLOW / STEP-UP / BLOCK
+       ↓
+AI Explanation
+
+and not:
+
+Security Signals
+       ↓
+AI
+       ↓
+"User looks safe"
+       ↓
+ALLOW
+9. AI Must Not Determine Disability
+
+AI shall not attempt to determine whether a user:
+
+Is blind
+Has a disability
+Requires a specific assistive technology
+Has a medical condition
+
+VisionBridge does not need to make these judgments.
+
+The platform focuses on technical accessibility and security signals.
+
+10. AI Must Not Determine Identity
+
+AI shall not be responsible for determining a user's identity.
+
+Identity and authentication remain responsibilities of the host application and its existing security systems.
+
+11. AI Must Not Override Security Policy
+
+If the policy engine returns:
+
+BLOCK
+
+AI cannot change the result to:
+
+ALLOW
+
+If the policy engine returns:
+
+STEP-UP
+
+AI cannot remove the requirement for additional verification.
+
+The host application and its security policies remain authoritative.
+
+12. AI Inputs
+
+AI should receive only the minimum information required for the specific task.
+
+For accessibility analysis, possible inputs include:
+
+Accessibility finding
+Relevant HTML/DOM context
+WCAG reference
+Technical context
+
+For security explanations, possible inputs include:
+
+Policy decision
+Relevant technical signals
+Non-sensitive decision reason
+
+AI should not receive unnecessary:
+
+Passwords
+PINs
+Banking credentials
+Medical information
+Real financial transactions
+Personally identifiable information
+13. AI Outputs
+
+AI outputs may include:
+
+Explanations
+Summaries
+Accessibility recommendations
+Developer suggestions
+Finding prioritization
+Human-readable security decision explanations
+
+AI outputs should be clearly treated as generated assistance.
+
+14. AI Hallucination Handling
+
+AI systems may generate incorrect or incomplete information.
+
+VisionBridge should reduce this risk by:
+
+Providing structured technical context
+Providing the relevant WCAG criterion when available
+Keeping the original scanner finding
+Separating AI recommendations from authoritative results
+Avoiding AI-generated security authorization
+Allowing developers to inspect the underlying finding
+
+AI output should not be presented as guaranteed correct.
+
+15. AI and Accessibility Scanner Architecture
+
+The accessibility assessment pipeline is:
+
+Website / HTML
+      ↓
+Scanner
+      ↓
+Deterministic Accessibility Checks
+      ↓
+Technical Findings
+      ↓
+WCAG Mapping
+      ↓
+AI Analysis
+      ↓
+Explanation + Suggested Fix
+      ↓
+Dashboard
+
+The scanner remains responsible for detecting the technical issue.
+
+AI enhances the usefulness of the result.
+
+16. AI and Trust Layer Architecture
+
+The Trust Layer pipeline is:
+
+Host Application
+      ↓
+VisionBridge SDK
+      ↓
+Relevant Technical Signals
+      ↓
+Policy Engine
+      ↓
+ALLOW / STEP-UP / BLOCK
+      ↓
+AI
+      ↓
+Human-readable Explanation
+      ↓
+Dashboard / Host Application
+
+The AI layer is not part of the authoritative security decision path.
+
+17. AI Service Abstraction
+
+The backend should communicate with AI through an abstraction/interface where practical.
+
+Conceptually:
+
+VisionBridge Backend
+        ↓
+AI Service Interface
+        ↓
+Alibaba Cloud AI Service
+        ↓
+AI Response
+        ↓
+VisionBridge
+
+This keeps the application architecture flexible if the underlying model or AI service changes.
+
+18. Alibaba Cloud AI Integration
+
+The hackathon MVP should use AI services available through Alibaba Cloud where they provide value to the project.
+
+Potential uses include:
+
+Accessibility explanation
+Accessibility remediation
+Finding prioritization
+Technical summarization
+Security decision explanation
+
+The exact AI model/service should be selected after reviewing the services and credits provided by the hackathon.
+
+The AI integration should not require redesigning the core VisionBridge architecture.
+
+19. AI Security
+
+AI credentials and API keys must be kept on the server side.
+
+They should not be embedded inside:
+
+Android applications
+SDK source code
+Frontend JavaScript
+Public repositories
+
+The backend should be responsible for communicating with the AI service.
+
+20. AI Privacy
+
+AI requests should follow the VisionBridge privacy principles.
+
+Only information required for the AI task should be included.
+
+Sensitive information should be removed or avoided before sending data to an external AI service.
+
+21. AI Evaluation
+
+The MVP should evaluate AI output based on:
+
+Accuracy
+Relevance
+Clarity
+Technical usefulness
+Accessibility correctness
+
+Accessibility recommendations should be checked against the underlying technical finding.
+
+Security explanations should remain consistent with the deterministic policy result.
+
+22. AI Limitations
+
+The hackathon MVP will not claim that AI:
+
+Guarantees WCAG compliance
+Guarantees security
+Detects every accessibility issue
+Detects every attack
+Replaces security engineers
+Replaces accessibility specialists
+Replaces human testing
+
+AI is an assistance layer rather than a replacement for expert validation.
+
+23. Core AI Principle
+
+VisionBridge follows this principle:
+
+Use AI where interpretation, explanation, and assistance are valuable; use deterministic systems where correctness and security decisions are required.
+
+
+---
+
+# That's it — your six core documents are now defined.
+
+You have:
+
+```text
+VisionBridge/
+└── docs/
+    │
+    ├── 01-problem-statement.md
+    ├── 02-requirements.md
+    ├── 03-architecture.md
+    ├── 04-threat-model.md
+    ├── 05-privacy.md
+    └── 06-ai-design.md
+
+And there's a very important pattern across all six:
+
+                  VISIONBRIDGE
+                       │
+        ┌──────────────┴──────────────┐
+        │                             │
+   TRUST LAYER                  ASSESSMENT
+        │                             │
+   SDK + Signals                 Scanner
+        │                             │
+   Policy Engine                 WCAG Rules
+        │                             │
+ALLOW / STEP-UP / BLOCK          Findings
+        │                             │
+        └──────────────┬──────────────┘
+                       │
+                       ↓
+                     AI
+                       │
+              Explain / Assist
+                       │
+                       ↓
+                  Dashboard
+
+This is now your conceptual foundation.

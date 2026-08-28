@@ -1,0 +1,377 @@
+# VisionBridge — Privacy Design
+
+## 1. Privacy Objective
+
+VisionBridge is designed to support users who rely on assistive technologies without unnecessarily exposing sensitive information about those users.
+
+The platform follows privacy-by-design and data-minimization principles.
+
+The system should collect and process only the information required for its intended functionality.
+
+---
+
+# 2. Privacy Principle
+
+VisionBridge should distinguish between:
+
+1. Technical accessibility information
+2. Sensitive personal information
+
+The system should prefer technical information whenever possible.
+
+For example:
+
+Preferred:
+
+"Accessibility environment verified."
+
+Avoid:
+
+"This customer is blind."
+
+The purpose is to enable accessibility without requiring an organization to know or store unnecessary information about a user's disability.
+
+---
+
+# 3. Information VisionBridge Should Not Require
+
+VisionBridge should not require the following information for its core functionality:
+
+- Disability diagnosis
+- Medical information
+- Medical history
+- Reason for using assistive technology
+- Banking password
+- Banking PIN
+- Account balance
+- Transaction details
+- Credit/debit card information
+- Unnecessary personally identifiable information
+
+The MVP shall not use real banking credentials or financial information.
+
+---
+
+# 4. Technical Signals
+
+VisionBridge may process technical signals necessary for accessibility/security evaluation.
+
+Examples may include:
+
+- Accessibility environment status
+- Application identity
+- Application/device integrity results
+- Relevant security indicators
+- Session identifier
+- Timestamp
+- Policy evaluation result
+
+The exact signals will depend on the capabilities of the platform and APIs available.
+
+---
+
+# 5. Data Minimization
+
+VisionBridge should collect the minimum amount of information necessary to perform its functions.
+
+For example, if the policy engine only needs to know:
+
+"Accessibility environment verified"
+
+then the system should not store unnecessary information about the identity or medical condition of the user.
+
+---
+
+# 6. Identity Separation
+
+Where possible, VisionBridge should avoid directly linking accessibility information to a user's identity.
+
+The system should use technical session identifiers rather than storing unnecessary personal information.
+
+For example:
+
+```text
+Session ID: VB-12345
+Accessibility signal: Verified
+Integrity: Passed
+Policy: ALLOW
+
+7. Host Application Responsibility
+
+VisionBridge does not replace the host application's identity and authentication system.
+
+For example, a bank remains responsible for:
+
+Customer identity
+Login
+Authentication
+Account security
+Transaction authorization
+
+VisionBridge provides an accessibility/security evaluation layer that can work alongside the host application's existing security systems.
+
+8. What the Host Application Receives
+
+The host application should receive only the information necessary to respond to the VisionBridge policy.
+
+For example:
+
+Decision:
+ALLOW
+
+or:
+
+Decision:
+STEP-UP
+
+or:
+
+Decision:
+BLOCK
+
+Additional technical information may be available to authorized systems where necessary.
+
+The host application should not need to receive sensitive information about the user's disability.
+
+9. AI Privacy
+
+The AI layer should receive only the information necessary for the specific AI task.
+
+For accessibility analysis, AI may receive:
+
+Accessibility finding
+Relevant HTML/DOM context
+WCAG criterion
+Technical context
+
+For security decision explanations, AI may receive:
+
+Policy result
+Relevant technical signals
+Non-sensitive reason for the decision
+
+AI should not receive:
+
+Banking passwords
+PINs
+Real transaction information
+Medical information
+Unnecessary personally identifiable information
+10. Data Storage
+
+The MVP may store limited information for demonstration and testing.
+
+Potential stored data:
+
+Session ID
+Timestamp
+Technical signals
+Policy result
+Accessibility findings
+WCAG references
+AI explanations
+
+The MVP should avoid storing sensitive personal information.
+
+11. Data Retention
+
+The MVP should retain only the information required for:
+
+Demonstration
+Testing
+Debugging
+Dashboard functionality
+
+A production implementation would define formal retention periods based on:
+
+Organizational policies
+Applicable laws and regulations
+Security requirements
+Operational requirements
+
+Data should not be retained indefinitely without a defined purpose.
+
+12. Data Transmission
+
+Communication between VisionBridge components should use secure communication mechanisms.
+
+Production deployments should use HTTPS/TLS for network communication.
+
+Sensitive credentials and secrets must not be transmitted through insecure channels.
+
+13. API Privacy
+
+API requests should contain only the information required by the specific endpoint.
+
+The system should avoid sending unnecessary personal information between:
+
+SDK
+Backend
+Policy Engine
+Dashboard
+AI services
+14. Logging
+
+Logs should avoid unnecessary sensitive information.
+
+The system should not log:
+
+Passwords
+PINs
+Authentication secrets
+Financial credentials
+Medical information
+
+Security-relevant events may be logged using non-sensitive identifiers such as:
+
+Session ID
+Timestamp
+Event type
+Policy result
+15. Dashboard Privacy
+
+The organization dashboard should display technical information required for monitoring and accessibility/security analysis.
+
+It should avoid unnecessarily exposing:
+
+User disability information
+Medical information
+Banking credentials
+Personal financial information
+
+Example:
+
+Preferred:
+
+Session: VB-12345
+Accessibility: Verified
+Integrity: Passed
+Decision: ALLOW
+
+Avoid:
+
+User: [Name]
+Disability: Blind
+Medical information: [Information]
+Decision: ALLOW
+16. Privacy and Accessibility
+
+Privacy and accessibility should not be treated as competing requirements.
+
+VisionBridge aims to support both by using technical accessibility signals while minimizing disclosure of sensitive personal information.
+
+A user should not have to repeatedly disclose:
+
+"I am blind."
+
+simply to receive an accessible digital experience.
+
+17. Privacy Threats
+
+Potential privacy risks include:
+
+Unnecessary collection of personal information
+Linking accessibility information to user identity
+Sensitive data being sent to AI services
+Sensitive information appearing in logs
+Unauthorized dashboard access
+Excessive data retention
+Insecure API communication
+
+VisionBridge should address these risks through:
+
+Data minimization
+Access control
+Secure communication
+Limited retention
+Input validation
+Secure logging
+Careful AI data handling
+18. MVP Privacy Boundaries
+
+The hackathon MVP will use simulated banking data.
+
+It will not process:
+
+Real customer accounts
+Real banking credentials
+Real transactions
+Medical information
+Real disability records
+
+This allows the project to demonstrate the concept without exposing real user or financial data.
+
+19. Production Privacy Considerations
+
+Before real-world deployment, VisionBridge would require a formal privacy and legal review.
+
+Production considerations may include:
+
+Applicable privacy laws
+Data processing agreements
+Consent requirements where applicable
+Data residency requirements
+Retention policies
+Access control
+Encryption
+Third-party AI data-processing policies
+Security audits
+Incident response procedures
+
+The hackathon MVP does not claim production regulatory compliance.
+
+20. Privacy Goal
+
+The core privacy goal of VisionBridge is:
+
+Enable organizations to support legitimate assistive technologies without requiring unnecessary disclosure of a user's disability or other sensitive personal information.
+
+
+---
+
+# One important correction to our earlier thinking
+
+You may remember our discussion about:
+
+> "The SDK should never tell the bank this customer is blind."
+
+The **privacy principle is correct**, but I don't want you to turn it into an absolute technical claim yet.
+
+Why?
+
+Because in a real deployment, **the bank may already know information about its customer through its own systems**, and different organizations may have different legitimate reasons for processing accessibility preferences.
+
+Your product shouldn't dictate:
+
+> "Banks are forbidden from knowing this."
+
+Instead, your position is:
+
+> **VisionBridge itself should not require or unnecessarily disclose disability information merely to perform its technical accessibility/security function.**
+
+That's much more technically and legally defensible.
+
+---
+
+## Your privacy model in one picture
+
+```text
+                 USER
+                   │
+                   ↓
+          Assistive Technology
+                   │
+                   ↓
+          VisionBridge SDK
+                   │
+          Technical Signals
+                   │
+                   ↓
+          VisionBridge Backend
+                   │
+             Policy Engine
+                   │
+            ALLOW / STEP-UP
+                   │
+                   ↓
+          Host Application
